@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>IRON LOG v17 | Treino Inteligente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root { 
+            --primary: #e85d26; 
+            --primary-dark: #c44a1a;
+            --primary-glow: rgba(232, 93, 38, 0.3);
+            --bg: #0a0a0a; 
+            --bg-card: #121212;
+            --bg-elevated: #1a1a1a;
+            --text: #ffffff; 
+            --text-secondary: #a0a0a0;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --warning: #facc15;
+            --info: #3b82f6;
+            --border: #222222;
+        }
+
+        body { 
+            background: var(--bg); 
+            color: var(--text); 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            padding: 0;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-card);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* Header */
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .logo h1 { 
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, #ff8c4a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .logo small { 
+            font-size: 10px;
+            color: var(--primary);
+            background: none;
+            -webkit-text-fill-color: var(--primary);
+        }
+        .btn-icon {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-icon:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Cards */
+        .card { 
+            background: var(--bg-card); 
+            padding: 20px; 
+            border-radius: 20px; 
+            margin-bottom: 16px; 
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+        .card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Grid de dias */
+        .days-grid { 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 14px; 
+            margin: 20px 0 30px;
+        }
+        .day-card {
+            background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--bg-card) 100%);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .day-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+        .day-card:hover::before {
+            transform: scaleX(1);
+        }
+        .day-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 8px 20px rgba(232, 93, 38, 0.2);
+        }
+        .day-letter {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .day-name {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        .day-desc {
+            font-size: 12px;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        /* Botões */
+        .btn { 
+            background: var(--bg-elevated); 
+            color: var(--text); 
+            border: 1px solid var(--border); 
+            padding: 14px 20px; 
+            border-radius: 14px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            width: 100%; 
+            font-size: 16px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-primary { 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: #000;
+            border: none;
+            font-weight: 700;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px var(--primary-glow);
+        }
+        .btn-danger { background: var(--danger); color: #fff; border: none; }
+        .btn-warning { background: var(--warning); color: #000; border: none; }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+        }
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 13px;
+            width: auto;
+        }
+
+        /* Exercícios */
+        .exercicio {
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .exercicio-nome {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .serie-info {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            padding: 6px 10px;
+            background: rgba(232, 93, 38, 0.1);
+            border-radius: 8px;
+            display: inline-block;
+        }
+        .series-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .serie-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: var(--bg-card);
+            padding: 10px;
+            border-radius: 12px;
+        }
+        .serie-label {
+            font-size: 13px;
+            font-weight: 600;
+            min-width: 45px;
+            color: var(--primary);
+        }
+        .serie-input-group {
+            flex: 1;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .serie-input-group input {
+            background: #000;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            width: 85px;
+            text-align: center;
+        }
+        .falha-badge {
+            background: var(--primary);
+            color: #000;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: 8px;
+        }
+
+        /* Preview kcal */
+        .kcal-preview {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .kcal-value {
+            font-size: 42px;
+            font-weight: 800;
+            color: #000;
+        }
+        .kcal-label {
+            font-size: 12px;
+            color: rgba(0,0,0,0.7);
+        }
+        .kcal-detail {
+            font-size: 11px;
+            color: rgba(0,0,0,0.6);
+            margin-top: 8px;
+        }
+
+        /* Histórico */
+        .history-item {
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+        .history-item:hover {
+            background: var(--bg-card);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .modal-content {
+            max-width: 600px;
+            margin: 40px auto;
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 24px;
+        }
+
+        /* Badges */
+        .badge {
+            background: rgba(232, 93, 38, 0.2);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Utilidades */
+        .hidden { display: none !important; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .gap-2 { gap: 8px; }
+        .mt-3 { margin-top: 16px; }
+        .text-center { text-align: center; }
+        .text-secondary { color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <!-- HOME -->
+    <div id="home">
+        <div class="header">
+            <div class="logo">
+                <h1>IRON LOG <small>v17</small></h1>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-icon" onclick="mostrarEvolucao()">📈</button>
+                <button class="btn-icon" onclick="abrir('perfil')">
+                    ⚙️ <span id="txt-peso">106</span>kg
+                </button>
+            </div>
+        </div>
+
+        <div class="days-grid">
+            <div class="day-card" onclick="iniciar('A')">
+                <div class="day-letter">DIA A</div>
+                <div class="day-name">PEITO + TRÍCEPS</div>
+                <div class="day-desc">🔥 Supino · Paralelas · Pulley</div>
+            </div>
+            <div class="day-card" onclick="iniciar('B')">
+                <div class="day-letter">DIA B</div>
+                <div class="day-name">COSTAS + BÍCEPS</div>
+                <div class="day-desc">💪 Barra · Remada · Rosca</div>
+            </div>
+            <div class="day-card" onclick="iniciar('C')">
+                <div class="day-letter">DIA C</div>
+                <div class="day-name">OMBROS + BÍCEPS</div>
+                <div class="day-desc">🏋️ Desenvolvimento · Elevações</div>
+            </div>
+            <div class="day-card" onclick="iniciar('D')">
+                <div class="day-letter">DIA D</div>
+                <div class="day-name">PERNAS</div>
+                <div class="day-desc">🦵 Extensora · Flexora · Leg Press</div>
+            </div>
+            <div class="day-card" onclick="iniciar('E')" style="grid-column: span 2;">
+                <div class="day-letter">DIA E</div>
+                <div class="day-name">DESCANSO ATIVO</div>
+                <div class="day-desc">🧘 Recuperação · Mobilidade</div>
+            </div>
+        </div>
+
+        <div class="flex-between" style="margin: 20px 0 12px;">
+            <h3 style="font-size: 18px;">📋 HISTÓRICO</h3>
+            <span class="badge">{{logs.length}} treinos</span>
+        </div>
+        <div id="hist-list"></div>
+    </div>
+
+    <!-- TELA DE TREINO -->
+    <div id="treino" class="hidden">
+        <button class="btn btn-outline btn-sm" onclick="abrir('home')" style="width: auto; margin-bottom: 16px;">
+            ← VOLTAR
+        </button>
+        <h2 id="treino-nome" style="color: var(--primary); margin-bottom: 16px;"></h2>
+        
+        <div class="kcal-preview" id="kcal-preview-box">
+            <div class="kcal-value" id="kcal-preview">0</div>
+            <div class="kcal-label">kcal estimadas</div>
+            <div class="kcal-detail" id="detalhe-calculo"></div>
+        </div>
+        
+        <div id="ex-list"></div>
+        
+        <button class="btn btn-primary" onclick="salvarTreino()" style="margin-top: 20px;">
+            ✅ FINALIZAR TREINO
+        </button>
+    </div>
+
+    <!-- PERFIL -->
+    <div id="perfil" class="hidden">
+        <button class="btn btn-outline btn-sm" onclick="abrir('home')" style="width: auto; margin-bottom: 16px;">
+            ← VOLTAR
+        </button>
+        <h2 style="margin-bottom: 20px;">⚙️ DADOS DO OPERADOR</h2>
+        <div class="card">
+            <label class="text-secondary" style="display: block; margin-bottom: 6px;">Peso Atual (kg)</label>
+            <input type="number" id="i-peso" class="full-input" step="0.1" style="width: 100%; padding: 12px; background: #000; border: 1px solid var(--border); border-radius: 12px; color: #fff;">
+            
+            <label class="text-secondary" style="display: block; margin: 12px 0 6px;">Massa Magra (kg)</label>
+            <input type="number" id="i-magra" class="full-input" step="0.1" style="width: 100%; padding: 12px; background: #000; border: 1px solid var(--border); border-radius: 12px; color: #fff;">
+            
+            <label class="text-secondary" style="display: block; margin: 12px 0 6px;">Gordura Corporal (%)</label>
+            <input type="number" id="i-bf" class="full-input" step="0.1" style="width: 100%; padding: 12px; background: #000; border: 1px solid var(--border); border-radius: 12px; color: #fff;">
+            
+            <label class="text-secondary" style="display: block; margin: 12px 0 6px;">Idade</label>
+            <input type="number" id="i-idade" class="full-input" step="1" style="width: 100%; padding: 12px; background: #000; border: 1px solid var(--border); border-radius: 12px; color: #fff;">
+        </div>
+        <button class="btn btn-primary" onclick="salvarPerfil()">💾 SALVAR DADOS</button>
+        <button class="btn btn-outline" onclick="exportarDados()" style="margin-top: 12px;">📤 EXPORTAR BACKUP</button>
+    </div>
+</div>
+
+<!-- MODAL EVOLUÇÃO -->
+<div id="modal-evolucao" class="modal">
+    <div class="modal-content">
+        <div class="flex-between" style="margin-bottom: 20px;">
+            <h2 style="color: var(--primary);">📈 EVOLUÇÃO</h2>
+            <button class="btn-sm btn-outline" onclick="fecharModalEvolucao()" style="width: auto;">✕</button>
+        </div>
+        <div id="evolucao-content"></div>
+    </div>
+</div>
+
+<script>
+    // ESTRUTURA COMPLETA DO TREINO (igual ao seu)
+    const DADOS_BASE = {
+        A: { 
+            n: "🔥 DIA A - PEITO + TRÍCEPS",
+            ex: [
+                { nome: "Supino Reto com Barra", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "falha", reps: "até a falha", descanso: 120, pesoMaior: true }
+                ]},
+                { nome: "Supino Inclinado com Halteres", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "falha", reps: "até a falha", descanso: 120, pesoMaior: true }
+                ]},
+                { nome: "Paralelas no Graviton (Tríceps)", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 }
+                ]},
+                { nome: "Voador Peitoral (Máquina/Crossover)", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "falha", reps: "até a falha", descanso: 120, pesoMaior: true }
+                ]},
+                { nome: "Tríceps Pulley", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "falha", reps: "até a falha", descanso: 120, pesoMaior: true }
+                ]}
+            ],
+            cardio: { tipo: "esteira", descricao: "30-40min caminhada 4,5-5,2km/h" }
+        },
+        B: { 
+            n: "💪 DIA B - COSTAS",
+            ex: [
+                { nome: "Barra no Graviton", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 }
+                ]},
+                { nome: "Puxador Frontal Pronado (Aberto)", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "falha", reps: "até a falha", descanso: 120, pesoMaior: true }
+                ]},
+                { nome: "Puxador Pegada Supinada", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "falha", reps: "até a falha", descanso: 120, pesoMaior: true }
+                ]},
+                { nome: "Remada Baixa no Triângulo", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "falha", reps: "até a falha", descanso: 120, pesoMaior: true }
+                ]},
+                { nome: "Remada Baixa Pronada Aberta", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 }
+                ]}
+            ],
+            cardio: { tipo: "esteira", descricao: "10-15min corrida leve + 20min caminhada" }
+        },
+        C: { 
+            n: "🏋️ DIA C - OMBROS + BÍCEPS",
+            ex: [
+                { nome: "Desenvolvimento com Halteres (Militar)", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "falha", reps: "até a falha", descanso: 120, pesoMaior: true }
+                ]},
+                { nome: "Elevação Lateral", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "falha", reps: "até a falha", descanso: 120, pesoMaior: true }
+                ]},
+                { nome: "Elevação Frontal", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "falha", reps: "até a falha", descanso: 120, pesoMaior: true }
+                ]},
+                { nome: "Rosca Direta com Barra W", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "falha", reps: "até a falha", descanso: 120, pesoMaior: true }
+                ]},
+                { nome: "Rosca Concentrada com Halteres", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "falha", reps: "até a falha", descanso: 120, pesoMaior: true }
+                ]}
+            ],
+            cardio: { tipo: "esteira", descricao: "5x (1min 7-8km/h + 2min caminhada) + 10-20min caminhada" }
+        },
+        D: { 
+            n: "🦵 DIA D - PERNAS",
+            ex: [
+                { nome: "Cadeira Extensora (Convencional)", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "falha", reps: "até a falha", descanso: 120, pesoMaior: true }
+                ]},
+                { nome: "Extensora Isométrica", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "falha", reps: "até a falha", descanso: 120, pesoMaior: true }
+                ]},
+                { nome: "Cadeira Flexora (Convencional)", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "falha", reps: "até a falha", descanso: 120, pesoMaior: true }
+                ]},
+                { nome: "Leg Press 45º", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 }
+                ]},
+                { nome: "Panturrilha no Smith", series: [
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 },
+                    { tipo: "normal", reps: 12, descanso: 90 }
+                ]}
+            ],
+            cardio: { tipo: "esteira", descricao: "30-35min caminhada 4,5-5km/h" }
+        },
+        E: { 
+            n: "🧘 DIA E - DESCANSO ATIVO",
+            ex: [],
+            cardio: { tipo: "descanso", descricao: "Recuperação, alongamentos, mobilidade" }
+        }
+    };
+
+    let user = JSON.parse(localStorage.getItem('iron_v17_u') || '{"peso":106, "magra":79, "bf":25, "idade":30}');
+    let logs = JSON.parse(localStorage.getItem('iron_v17_l') || '[]');
+    let treinoAtual = null;
+
+    function abrir(id) {
+        document.querySelectorAll('#home, #treino, #perfil').forEach(el => el.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+        if (id === 'home') renderHome();
+        if (id === 'perfil') {
+            document.getElementById('i-peso').value = user.peso;
+            document.getElementById('i-magra').value = user.magra;
+            document.getElementById('i-bf').value = user.bf;
+            document.getElementById('i-idade').value = user.idade;
+        }
+    }
+
+    function renderHome() {
+        document.getElementById('txt-peso').innerText = user.peso;
+        let html = '';
+        logs.slice(0, 10).forEach((l, index) => {
+            html += `
+                <div class="history-item">
+                    <div class="flex-between">
+                        <div>
+                            <strong>${l.data}</strong> - ${l.tipo}<br>
+                            <small class="text-secondary">${l.detalhes || ''}</small>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="color: var(--warning); font-size: 20px; font-weight: 700;">${l.kcal}</span><small>kcal</small>
+                        </div>
+                    </div>
+                    <div class="flex-between mt-3">
+                        <button class="btn-sm btn-outline" onclick="editarTreino(${index})" style="width: auto;">✏️ Editar</button>
+                        <button class="btn-sm btn-danger" onclick="apagarTreino(${index})" style="width: auto;">🗑️ Apagar</button>
+                    </div>
+                </div>`;
+        });
+        document.getElementById('hist-list').innerHTML = html || '<div class="text-center text-secondary" style="padding: 40px;">Nenhum treino registrado ainda.<br>🔥 Inicie seu primeiro treino!</div>';
+    }
+
+    function calcularKcalMusculacao() {
+        if (!treinoAtual || treinoAtual.tipo === 'E') return { total: 0, series: 0, basal: 0, epoc: 0, cargaTotal: 0, totalSeries: 0 };
+        
+        let totalKcalSeries = 0;
+        let totalCargaKg = 0;
+        let totalSeries = 0;
+        const peso = user.peso;
+        
+        const fatorIntensidade = { 'A': 1.0, 'B': 1.0, 'C': 0.9, 'D': 1.3 };
+        const intensidade = fatorIntensidade[treinoAtual.tipo] || 1.0;
+        
+        const exercicios = DADOS_BASE[treinoAtual.tipo].ex;
+        exercicios.forEach((ex, exIdx) => {
+            ex.series.forEach((serie, serieIdx) => {
+                const carga = parseFloat(document.getElementById(`carga-${exIdx}-${serieIdx}`)?.value);
+                const reps = serie.tipo === 'falha' ? 12 : serie.reps;
+                if (carga && carga > 0) {
+                    totalSeries++;
+                    const cargaTotal = carga * reps;
+                    totalCargaKg += cargaTotal;
+                    const kcalSerie = cargaTotal * 0.025 * intensidade;
+                    totalKcalSeries += kcalSerie;
+                }
+            });
+        });
+        
+        const tempoMinutos = Math.min(90, Math.max(30, totalSeries * 1.8));
+        const gastoBasal = peso * 0.018 * tempoMinutos;
+        const epoc = (totalKcalSeries + gastoBasal) * 0.12;
+        const totalKcal = Math.round(totalKcalSeries + gastoBasal + epoc);
+        
+        return {
+            total: Math.min(500, Math.max(100, totalKcal)),
+            series: Math.round(totalKcalSeries),
+            basal: Math.round(gastoBasal),
+            epoc: Math.round(epoc),
+            cargaTotal: totalCargaKg,
+            totalSeries: totalSeries,
+            tempo: tempoMinutos
+        };
+    }
+    
+    function atualizarPreviewKcal() {
+        if (treinoAtual && treinoAtual.tipo !== 'E') {
+            const calc = calcularKcalMusculacao();
+            document.getElementById('kcal-preview').innerText = calc.total;
+            document.getElementById('detalhe-calculo').innerHTML = 
+                `📊 ${calc.totalSeries} séries | ${calc.cargaTotal.toFixed(0)}kg movimentados | ${calc.tempo}min<br>` +
+                `💪 Séries: ${calc.series} | 🫀 Basal: ${calc.basal} | 🔥 EPOC: ${calc.epoc}`;
+        }
+    }
+
+    function iniciar(id) {
+        treinoAtual = { tipo: id, data: new Date().toLocaleDateString('pt-BR'), exercicios: [] };
+        abrir('treino');
+        document.getElementById('treino-nome').innerHTML = DADOS_BASE[id].n;
+        
+        if (id === 'E') {
+            document.getElementById('kcal-preview-box').classList.add('hidden');
+            let html = `
+                <div class="card text-center">
+                    <div style="font-size: 48px; margin-bottom: 16px;">🧘</div>
+                    <h3>Dia de Descanso Ativo</h3>
+                    <p class="text-secondary">${DADOS_BASE.E.cardio.descricao}</p>
+                    <p style="margin-top: 16px;">Aproveite para alongar, fazer mobilidade e se preparar para o próximo treino! 💪</p>
+                </div>
+                <div class="card">
+                    <label class="text-secondary">Notas do descanso (opcional)</label>
+                    <input type="text" id="notas-descanso" class="full-input" placeholder="Ex: 30min alongamento, caminhada leve..." style="width: 100%; padding: 12px; background: #000; border: 1px solid var(--border); border-radius: 12px;">
+                </div>
+            `;
+            document.getElementById('ex-list').innerHTML = html;
+        } else {
+            document.getElementById('kcal-preview-box').classList.remove('hidden');
+            let html = '';
+            DADOS_BASE[id].ex.forEach((ex, exIdx) => {
+                html += `<div class="exercicio">
+                    <div class="exercicio-nome">💪 ${ex.nome}</div>`;
+                
+                ex.series.forEach((serie, serieIdx) => {
+                    const falhaBadge = serie.tipo === 'falha' ? '<span class="falha-badge">SÉRIE ATÉ A FALHA</span>' : '';
+                    const pesoHint = serie.pesoMaior ? '<small style="color: var(--warning);"> (peso maior que as anteriores)</small>' : '';
+                    html += `
+                        <div class="serie-row">
+                            <div class="serie-label">Série ${serieIdx + 1}</div>
+                            <div class="serie-input-group">
+                                <input type="number" id="carga-${exIdx}-${serieIdx}" placeholder="Carga kg" step="2.5" oninput="atualizarPreviewKcal()">
+                                <span style="color: var(--text-secondary);">× ${serie.reps} reps</span>
+                                ${falhaBadge}
+                            </div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary); margin-left: 55px; margin-bottom: 8px;">
+                            ⏱️ Descanso: ${serie.descanso}s
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+            });
+            
+            // Cardio
+            html += `<div class="exercicio">
+                <div class="exercicio-nome">🏃 CARDIO - ${DADOS_BASE[id].cardio.tipo.toUpperCase()}</div>
+                <div class="serie-row">
+                    <div class="serie-label">Cardio</div>
+                    <div class="serie-input-group">
+                        <input type="number" id="cardio-min" placeholder="Minutos" step="5" oninput="atualizarPreviewCardio()">
+                        <input type="number" id="cardio-vel" placeholder="Vel km/h" step="0.5" oninput="atualizarPreviewCardio()">
+                    </div>
+                </div>
+                <div class="text-secondary" style="font-size: 12px; margin-top: 8px;">📝 ${DADOS_BASE[id].cardio.descricao}</div>
+            </div>`;
+            
+            document.getElementById('ex-list').innerHTML = html;
+            atualizarPreviewKcal();
+        }
+    }
+    
+    function atualizarPreviewCardio() {
+        const minutos = parseFloat(document.getElementById('cardio-min')?.value);
+        const velocidade = parseFloat(document.getElementById('cardio-vel')?.value);
+        if (minutos && minutos > 0) {
+            let met = 3.5;
+            if (velocidade) {
+                if (velocidade < 5) met = 3.5;
+                else if (velocidade < 7) met = 5.0;
+                else if (velocidade < 9) met = 7.0;
+                else met = 9.0;
+            }
+            const kcal = Math.round((met * 3.5 * user.peso / 200) * minutos);
+            const total = (calcularKcalMusculacao().total || 0) + kcal;
+            document.getElementById('kcal-preview').innerText = total;
+        }
+    }
+
+    function salvarTreino() {
+        if (!treinoAtual) return;
+        let kcal = 0;
+        let detalhes = '';
+        
+        if (treinoAtual.tipo === 'E') {
+            const notas = document.getElementById('notas-descanso')?.value || '';
+            kcal = 50;
+            detalhes = `Descanso ativo - ${notas || 'Alongamentos e mobilidade'}`;
+        } else {
+            const calc = calcularKcalMusculacao();
+            kcal = calc.total;
+            
+            const minutosCardio = parseFloat(document.getElementById('cardio-min')?.value);
+            const velocCardio = parseFloat(document.getElementById('cardio-vel')?.value);
+            if (minutosCardio && minutosCardio > 0) {
+                let met = 3.5;
+                if (velocCardio) {
+                    if (velocCardio < 5) met = 3.5;
+                    else if (velocCardio < 7) met = 5.0;
+                    else if (velocCardio < 9) met = 7.0;
+                    else met = 9.0;
+                }
+                const kcalCardio = Math.round((met * 3.5 * user.peso / 200) * minutosCardio);
+                kcal += kcalCardio;
+                detalhes = `${calc.totalSeries} séries, ${calc.cargaTotal.toFixed(0)}kg + ${minutosCardio}min cardio`;
+            } else {
+                detalhes = `${calc.totalSeries} séries, ${calc.cargaTotal.toFixed(0)}kg movimentados`;
+            }
+            
+            // Salvar os dados dos exercícios
+            const exerciciosCompletos = [];
+            DADOS_BASE[treinoAtual.tipo].ex.forEach((ex, exIdx) => {
+                const cargas = [];
+                const repeticoes = [];
+                ex.series.forEach((serie, serieIdx) => {
+                    const carga = parseFloat(document.getElementById(`carga-${exIdx}-${serieIdx}`)?.value);
+                    if (carga && carga > 0) {
+                        cargas.push(carga);
+                        repeticoes.push(serie.reps === "até a falha" ? 12 : serie.reps);
+                    }
+                });
+                if (cargas.length > 0) {
+                    exerciciosCompletos.push({ nome: ex.nome, cargas, repeticoes });
+                }
+            });
+            treinoAtual.exerciciosDetalhados = exerciciosCompletos;
+        }
+        
+        treinoAtual.kcal = kcal;
+        treinoAtual.detalhes = detalhes;
+        
+        logs.unshift(treinoAtual);
+        if (logs.length > 50) logs = logs.slice(0, 50);
+        localStorage.setItem('iron_v17_l', JSON.stringify(logs));
+        
+        alert(`✅ Treino ${treinoAtual.tipo} finalizado!\n🔥 ${kcal} kcal queimados.\n📊 ${detalhes}`);
+        abrir('home');
+    }
+    
+    function editarTreino(index) {
+        // Implementar edição
+        alert('Função em desenvolvimento...');
+    }
+    
+    function apagarTreino(index) {
+        if (confirm('Tem certeza que deseja apagar este treino?')) {
+            logs.splice(index, 1);
+            localStorage.setItem('iron_v17_l', JSON.stringify(logs));
+            renderHome();
+        }
+    }
+    
+    function mostrarEvolucao() {
+        const evolucaoPorExercicio = {};
+        logs.forEach(treino => {
+            if (treino.exerciciosDetalhados) {
+                treino.exerciciosDetalhados.forEach(ex => {
+                    if (!evolucaoPorExercicio[ex.nome]) evolucaoPorExercicio[ex.nome] = [];
+                    const cargaMedia = ex.cargas.reduce((a,b) => a + b, 0) / ex.cargas.length;
+                    evolucaoPorExercicio[ex.nome].push({
+                        data: treino.data,
+                        carga: cargaMedia,
+                        repMedia: ex.repeticoes.reduce((a,b) => a + b, 0) / ex.repeticoes.length
+                    });
+                });
+            }
+        });
+        
+        let html = '';
+        for (const [exercicio, dados] of Object.entries(evolucaoPorExercicio)) {
+            if (dados.length >= 2) {
+                const primeiro = dados[0].carga;
+                const ultimo = dados[dados.length - 1].carga;
+                const diferenca = ultimo - primeiro;
+                const percentual = ((diferenca / primeiro) * 100).toFixed(1);
+                const tendencia = diferenca > 0 ? '📈' : (diferenca < 0 ? '📉' : '➡️');
+                const cor = diferenca > 0 ? 'var(--success)' : (diferenca < 0 ? 'var(--danger)' : 'var(--warning)');
+                
+                html += `
+                    <div class="card">
+                        <div class="flex-between">
+                            <strong>${exercicio}</strong>
+                            <span style="color: ${cor};">${tendencia} ${diferenca > 0 ? '+' : ''}${diferenca.toFixed(1)}kg (${percentual}%)</span>
+                        </div>
+                        <div style="margin-top: 8px;">
+                            <small>${primeiro.toFixed(1)}kg → ${ultimo.toFixed(1)}kg</small>
+                            <div style="background: var(--border); height: 8px; border-radius: 4px; margin-top: 4px; overflow: hidden;">
+                                <div style="background: var(--primary); width: ${Math.min(100, (ultimo/primeiro)*100)}%; height: 100%;"></div>
+                            </div>
+                        </div>
+                        <details style="margin-top: 12px;">
+                            <summary style="color: var(--text-secondary); cursor: pointer;">📊 Histórico</summary>
+                            ${dados.map(d => `<div class="flex-between" style="padding: 6px 0; border-bottom: 1px solid var(--border);"><span>${d.data}</span><span>${d.carga.toFixed(1)}kg</span><span>${d.repMedia.toFixed(0)} reps</span></div>`).join('')}
+                        </details>
+                    </div>
+                `;
+            }
+        }
+        
+        if (!html) html = '<div class="text-center text-secondary" style="padding: 40px;">Complete mais treinos para ver sua evolução! 💪</div>';
+        document.getElementById('evolucao-content').innerHTML = html;
+        document.getElementById('modal-evolucao').style.display = 'block';
+    }
+    
+    function salvarPerfil() {
+        user.peso = parseFloat(document.getElementById('i-peso').value) || user.peso;
+        user.magra = parseFloat(document.getElementById('i-magra').value) || user.magra;
+        user.bf = parseFloat(document.getElementById('i-bf').value) || user.bf;
+        user.idade = parseInt(document.getElementById('i-idade').value) || user.idade;
+        localStorage.setItem('iron_v17_u', JSON.stringify(user));
+        abrir('home');
+    }
+    
+    function exportarDados() {
+        const dados = { user, logs };
+        const dataStr = JSON.stringify(dados, null, 2);
+        const blob = new Blob([dataStr], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ironlog_${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+    
+    function fecharModalEvolucao() {
+        document.getElementById('modal-evolucao').style.display = 'none';
+    }
+    
+    renderHome();
+</script>
+</body>
+</html>
